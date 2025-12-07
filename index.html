@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Cycle Badminton – Carnet élève</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- jsPDF pour exporter en PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+          integrity="sha512-Au8qv9pGf4Mj4sjJgwI0W3MoNsbQ81mMB7cgch9C4UV1X1JcN5t+2dH3HFvZyzB+Z3w57ZZq+0rJlLxP2d7Qbw=="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    header {
+      background: #111827;
+      color: #f9fafb;
+      padding: 1rem 1.5rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+    header p {
+      margin: 0.2rem 0 0;
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+    .container {
+      display: flex;
+      min-height: calc(100vh - 70px);
+    }
+    nav {
+      width: 220px;
+      background: #1f2933;
+      color: #e5e7eb;
+      padding: 1rem;
+    }
+    nav h2 {
+      font-size: 0.95rem;
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.8;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      margin-bottom: 0.3rem;
+      border: none;
+      border-radius: 0.375rem;
+      font-size: 0.9rem;
+      background: transparent;
+      color: #e5e7eb;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+    .nav-btn:hover {
+      background: #374151;
+      transform: translateY(-1px);
+    }
+    .nav-btn.active {
+      background: #4b5563;
+      font-weight: 600;
+    }
+    main {
+      flex: 1;
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 0.75rem;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .card h2 {
+      margin-top: 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: #e5e7eb;
+      font-size: 0.75rem;
+      margin-right: 0.25rem;
+      margin-bottom: 0.25rem;
+    }
+    .field-group {
+      margin-bottom: 0.75rem;
+    }
+    .field-group label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+    .field-group small {
+      display: block;
+      color: #6b7280;
+      font-size: 0.75rem;
+      margin-bottom: 0.15rem;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 0.4rem 0.5rem;
+      border-radius: 0.375rem;
+      border: 1px solid #d1d5db;
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: vertical;
+    }
+    textarea {
+      min-height: 70px;
+    }
+    .radio-group, .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.85rem;
+    }
+    .radio-group label, .checkbox-group label {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 0.375rem;
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    button.primary:hover {
+      opacity: 0.9;
+    }
+    .footer-actions {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: flex-end;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+    @media (max-width: 800px) {
+      .container {
+        flex-direction: column;
+      }
+      nav {
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+      }
+      nav h2 {
+        display: none;
+      }
+      .nav-btn {
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Cycle Badminton – Carnet de suivi élève</h1>
+  <p>Lycée Vauban – Tu suis les séances, tu remplis ton carnet, tu exportes ton PDF à la fin du cycle.</p>
+</header>
+
+<div class="container">
+  <nav>
+    <h2>Séances</h2>
+    <button class="nav-btn active" data-target="seance1">Séance 1 – Bases</button>
+    <button class="nav-btn" data-target="seance2">Séance 2 – Projet de jeu</button>
+    <button class="nav-btn" data-target="seance3">Séance 3 – Double</button>
+    <button class="nav-btn" data-target="seance4">Séance 4 – Renverser un match</button>
+    <button class="nav-btn" data-target="seance5">Séance 5 – Tournoi blanc</button>
+    <button class="nav-btn" data-target="seance6">Séance 6 – Bilan</button>
+  </nav>
+
+  <main>
+    <!-- INFO ÉLÈVE GÉNÉRALE -->
+    <section class="card">
+      <h2>Informations élève</h2>
+      <div class="field-group">
+        <label for="eleve-nom">Nom et prénom</label>
+        <input type="text" id="eleve-nom" data-field="eleve.nom" placeholder="Ex : Dupont Léa">
+      </div>
+      <div class="field-group">
+        <label for="eleve-classe">Classe</label>
+        <input type="text" id="eleve-classe" data-field="eleve.classe" placeholder="Ex : 2nde 3">
+      </div>
+    </section>
+
+    <!-- SÉANCE 1 -->
+    <section id="seance1" class="card seance">
+      <h2>Séance 1 – Construire les bases du jeu</h2>
+      <p><span class="badge">Objectifs</span> Servir régulièrement – renvoyer loin au fond – se replacer au centre – repérer si tu es dominant / neutre / dominé.</p>
+
+      <h3>Ce que tu travailles aujourd'hui</h3>
+      <ul>
+        <li>Service long pour mettre l’adversaire au fond du terrain.</li>
+        <li>Dégagé haut et long pour te donner du temps.</li>
+        <li>Déplacements en étoile + replacement au centre.</li>
+      </ul>
+
+      <h3>Carnet de suivi – Séance 1</h3>
+      <div class="field-group">
+        <label for="s1-point-fort">Mon point fort du jour</label>
+        <textarea id="s1-point-fort" data-field="s1.point_fort"
+                  placeholder="Ex : j’arrive à servir sans faire de faute."></textarea>
+      </div>
+      <div class="field-group">
+        <label for="s1-point-faible">Mon point faible du jour</label>
+        <textarea id="s1-point-faible" data-field="s1.point_faible"
+                  placeholder="Ex : je me replace mal au centre après mon coup."></textarea>
+      </div>
+      <div class="field-group">
+        <label>Dans mes matches d'aujourd'hui, j’étais plutôt…</label>
+        <div class="radio-group">
+          <label><input type="radio" name="s1-rapport" value="dominant" data-field="s1.rapport"> Dominant</label>
+          <label><input type="radio" name="s1-rapport" value="neutre" data-field="s1.rapport"> Neutre</label>
+          <label><input type="radio" name="s1-rapport" value="domine" data-field="s1.rapport"> Dominé</label>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="s1-objectif">Mon objectif personnel pour le cycle</label>
+        <textarea id="s1-objectif" data-field="s1.objectif"
+                  placeholder="Ex : je veux réussir à varier entre long et court en match."></textarea>
+      </div>
+    </section>
+
+    <!-- SÉANCE 2 -->
+    <section id="seance2" class="card seance" style="display:none;">
+      <h2>Séance 2 – Construire un projet de jeu simple</h2>
+      <p>
+        <span class="badge">Objectifs</span>
+        Choisir une zone préférentielle – avoir une intention claire en match – commencer à jouer “avec un plan”.
+      </p>
+
+      <h3>Ce que tu travailles aujourd'hui</h3>
+      <ul>
+        <li>Repérer dans quelle zone tu es le plus efficace (fond, filet, revers…).</li>
+        <li>Construire un projet de jeu simple : “je vais essayer de…”</li>
+        <li>Essayer d’appliquer ce projet pendant les matches.</li>
+      </ul>
+
+      <h3>Carnet de suivi – Séance 2</h3>
+      <div class="field-group">
+        <label for="s2-zone">La zone dans laquelle je suis le plus efficace aujourd’hui</label>
+        <input id="s2-zone" data-field="s2.zone"
+               placeholder="Ex : fond de court côté revers de l’adversaire.">
+      </div>
+      <div class="field-group">
+        <label for="s2-projet">Mon projet de jeu simple</label>
+        <small>Formule en “Je vais essayer de…”</small>
+        <textarea id="s2-projet" data-field="s2.projet"
+                  placeholder="Ex : je vais essayer de jouer souvent long sur le revers de mon adversaire."></textarea>
+      </div>
+      <div class="field-group">
+        <label>Est-ce que j’ai réussi à appliquer mon projet ?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="s2-appli" value="oui" data-field="s2.appli"> Oui, souvent</label>
+          <label><input type="radio" name="s2-appli" value="parfois" data-field="s2.appli"> Parfois</label>
+          <label><input type="radio" name="s2-appli" value="non" data-field="s2.appli"> Rarement</label>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="s2-genant">Ce qui m’a gêné pour appliquer mon projet</label>
+        <textarea id="s2-genant" data-field="s2.genant"
+                  placeholder="Ex : je me précipite trop / je panique quand je suis mené."></textarea>
+      </div>
+      <div class="field-group">
+        <label for="s2-conseil">Le conseil que je me donne pour la prochaine séance</label>
+        <textarea id="s2-conseil" data-field="s2.conseil"
+                  placeholder="Ex : prendre mon temps au service et viser la bonne zone."></textarea>
+      </div>
+    </section>
+
+    <!-- SÉANCE 3 -->
+    <section id="seance3" class="card seance" style="display:none;">
+      <h2>Séance 3 – Jouer en double</h2>
+      <p>
+        <span class="badge">Objectifs</span>
+        Se placer avec son/sa partenaire – comprendre avant/arrière et droite/gauche – réussir un service court en double.
+      </p>
+
+      <h3>Ce que tu travailles aujourd'hui</h3>
+      <ul>
+        <li>Service court en revers pour éviter l’attaque directe de l’adversaire.</li>
+        <li>Organisation en <strong>avant/arrière</strong> quand vous dominez.</li>
+        <li>Organisation en <strong>droite/gauche</strong> quand vous subissez.</li>
+      </ul>
+
+      <h3>Carnet de suivi – Séance 3</h3>
+      <div class="field-group">
+        <label for="s3-partenaire">Nom de mon/ma partenaire</label>
+        <input id="s3-partenaire" data-field="s3.partenaire" placeholder="Ex : Martin L.">
+      </div>
+      <div class="field-group">
+        <label>Je suis</label>
+        <div class="radio-group">
+          <label><input type="radio" name="s3-role" value="1" data-field="s3.role"> Joueur / Joueuse n°1</label>
+          <label><input type="radio" name="s3-role" value="2" data-field="s3.role"> Joueur / Joueuse n°2</label>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="s3-forts">Nos points forts en double</label>
+        <textarea id="s3-forts" data-field="s3.forts"
+                  placeholder="Ex : bon service court, bonne communication, jeu au filet."></textarea>
+      </div>
+      <div class="field-group">
+        <label for="s3-faibles">Ce que nous devons améliorer</label>
+        <textarea id="s3-faibles" data-field="s3.faibles"
+                  placeholder="Ex : nous nous gênons sur les volants au centre."></textarea>
+      </div>
+      <div class="field-group">
+        <label>Comment nous nous plaçons le plus souvent</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" value="avant_arriere" data-field="s3.placement"> Avant / arrière quand on domine</label>
+          <label><input type="checkbox" value="droite_gauche" data-field="s3.placement"> Droite / gauche quand on subit</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- SÉANCE 4 -->
+    <section id="seance4" class="card seance" style="display:none;">
+      <h2>Séance 4 – Renverser un match</h2>
+      <p>
+        <span class="badge">Objectifs</span>
+        Repérer le rapport de force – faire des choix tactiques pour changer la situation – utiliser les temps morts.
+      </p>
+
+      <h3>Ce que tu travailles aujourd'hui</h3>
+      <ul>
+        <li>Changer de type de service quand tu es en difficulté.</li>
+        <li>Choisir entre renvoyer haut, amortir, viser le revers ou les espaces libres.</li>
+        <li>Profiter du temps mort pour ajuster ton projet de jeu.</li>
+      </ul>
+
+      <h3>Carnet de suivi – Séance 4</h3>
+      <div class="field-group">
+        <label>En match aujourd’hui, j’étais le plus souvent…</label>
+        <div class="radio-group">
+          <label><input type="radio" name="s4-rapport" value="dominant" data-field="s4.rapport"> Dominant</label>
+          <label><input type="radio" name="s4-rapport" value="neutre" data-field="s4.rapport"> Neutre</label>
+          <label><input type="radio" name="s4-rapport" value="domine" data-field="s4.rapport"> Dominé</label>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="s4-changement">Quand j’étais mené(e), j’ai essayé de changer…</label>
+        <textarea id="s4-changement" data-field="s4.changement"
+                  placeholder="Ex : j’ai joué plus long, j’ai visé le revers, j’ai ralenti le jeu."></textarea>
+      </div>
+      <div class="field-group">
+        <label for="s4-bon-choix">Le choix tactique qui a le mieux fonctionné</label>
+        <textarea id="s4-bon-choix" data-field="s4.bon_choix"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="s4-mauvais-choix">Le choix tactique qui a le moins bien fonctionné</label>
+        <textarea id="s4-mauvais-choix" data-field="s4.mauvais_choix"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="s4-projet">Mon projet de jeu amélioré pour la suite</label>
+        <textarea id="s4-projet" data-field="s4.projet"
+                  placeholder="Ex : quand je suis dominé, je renvoie haut pour me replacer puis je vise la zone faible."></textarea>
+      </div>
+    </section>
+
+    <!-- SÉANCE 5 -->
+    <section id="seance5" class="card seance" style="display:none;">
+      <h2>Séance 5 – Tournoi blanc (simulation d’épreuve)</h2>
+      <p>
+        <span class="badge">Objectifs</span>
+        Gérer une vraie rencontre – appliquer ton projet de jeu – tenir un rôle d’arbitre ou de coach.
+      </p>
+
+      <h3>Ce que tu travailles aujourd'hui</h3>
+      <ul>
+        <li>Enchaîner plusieurs matches comme le jour du CCF.</li>
+        <li>Appliquer ton projet de jeu sur la durée.</li>
+        <li>Arbitrer ou coacher un camarade sérieusement.</li>
+      </ul>
+
+      <h3>Carnet de suivi – Séance 5</h3>
+      <div class="field-group">
+        <label for="s5-victoires">Nombre de matches gagnés (sur la séance)</label>
+        <input id="s5-victoires" data-field="s5.victoires" placeholder="Ex : 3 sur 5">
+      </div>
+      <div class="field-group">
+        <label for="s5-technique">Ce que j’ai bien réussi techniquement</label>
+        <textarea id="s5-technique" data-field="s5.technique"
+                  placeholder="Ex : mes services courts étaient précis."></textarea>
+      </div>
+      <div class="field-group">
+        <label for="s5-tactique">Ce que j’ai bien réussi tactiquement</label>
+        <textarea id="s5-tactique" data-field="s5.tactique"
+                  placeholder="Ex : j’ai bien visé le point faible de mon adversaire."></textarea>
+      </div>
+      <div class="field-group">
+        <label for="s5-a-ameliorer">Ce que je veux absolument améliorer avant l’évaluation</label>
+        <textarea id="s5-a-ameliorer" data-field="s5.a_ameliorer"></textarea>
+      </div>
+    </section>
+
+    <!-- SÉANCE 6 -->
+    <section id="seance6" class="card seance" style="display:none;">
+      <h2>Séance 6 – Bilan du cycle & préparation CCF</h2>
+      <p>
+        <span class="badge">Objectifs</span>
+        Consolider ton point faible – finaliser ton projet de jeu – te préparer à l’épreuve.
+      </p>
+
+      <h3>Ce que tu travailles aujourd'hui</h3>
+      <ul>
+        <li>Choisir un atelier en fonction de ton point faible (service, déplacement, défense, double…).</li>
+        <li>Faire le point sur tes progrès.</li>
+        <li>Clarifier ton projet de jeu final pour le CCF.</li>
+      </ul>
+
+      <h3>Carnet de suivi – Séance 6</h3>
+      <div class="field-group">
+        <label for="s6-progres">Mon plus gros progrès du cycle</label>
+        <textarea id="s6-progres" data-field="s6.progres"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="s6-faible">Mon point faible qui reste à travailler</label>
+        <textarea id="s6-faible" data-field="s6.faible"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="s6-atelier">Atelier que j’ai choisi aujourd’hui et pourquoi</label>
+        <textarea id="s6-atelier" data-field="s6.atelier"
+                  placeholder="Ex : j’ai choisi l’atelier déplacement car je suis souvent en retard."></textarea>
+      </div>
+      <div class="field-group">
+        <label for="s6-projet-final">Mon projet de jeu final pour l’évaluation</label>
+        <small>Formule en “Pour gagner, je vais essayer de…”</small>
+        <textarea id="s6-projet-final" data-field="s6.projet_final"
+                  placeholder="Ex : pour gagner, je vais essayer de servir court, viser le revers et me replacer au centre."></textarea>
+      </div>
+    </section>
+
+    <!-- ACTIONS GLOBALES -->
+    <section class="card">
+      <h2>Exporter mon carnet de suivi</h2>
+      <p class="hint">
+        Quand tu as terminé le cycle, clique sur ce bouton pour créer un PDF avec toutes tes réponses.
+        Tu pourras ensuite l’envoyer à ton professeur (ENT, mail, Teams…).
+      </p>
+      <div class="footer-actions">
+        <button class="primary" id="export-pdf-btn">
+          📄 Exporter mon carnet en PDF
+        </button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // ----- Navigation entre les séances -----
+  const navButtons = document.querySelectorAll('.nav-btn');
+  const seances = document.querySelectorAll('.seance');
+
+  navButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      navButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const targetId = btn.dataset.target;
+      seances.forEach(sec => {
+        sec.style.display = (sec.id === targetId) ? 'block' : 'none';
+      });
+    });
+  });
+
+  // ----- Sauvegarde locale (localStorage) -----
+  const STORAGE_KEY = 'carnet_badminton_vauban';
+
+  function loadData() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    try {
+      return JSON.parse(raw);
+    } catch (e) {
+      console.warn('Erreur JSON', e);
+      return {};
+    }
+  }
+
+  function saveData(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  let state = loadData();
+
+  function bindField(el) {
+    const fieldPath = el.dataset.field;
+    if (!fieldPath) return;
+
+    // init value
+    const value = getValueByPath(state, fieldPath);
+    if (value !== undefined) {
+      if (el.type === 'radio') {
+        el.checked = (el.value === value);
+      } else if (el.type === 'checkbox') {
+        const arr = Array.isArray(value) ? value : [];
+        el.checked = arr.includes(el.value);
+      } else {
+        el.value = value;
+      }
+    }
+
+    // change handler
+    if (el.type === 'radio') {
+      el.addEventListener('change', () => {
+        if (el.checked) {
+          setValueByPath(state, fieldPath, el.value);
+          saveData(state);
+        }
+      });
+    } else if (el.type === 'checkbox') {
+      el.addEventListener('change', () => {
+        let arr = getValueByPath(state, fieldPath);
+        if (!Array.isArray(arr)) arr = [];
+        if (el.checked) {
+          if (!arr.includes(el.value)) arr.push(el.value);
+        } else {
+          arr = arr.filter(v => v !== el.value);
+        }
+        setValueByPath(state, fieldPath, arr);
+        saveData(state);
+      });
+    } else {
+      el.addEventListener('input', () => {
+        setValueByPath(state, fieldPath, el.value);
+        saveData(state);
+      });
+    }
+  }
+
+  function getValueByPath(obj, path) {
+    return path.split('.').reduce((acc, key) => acc && acc[key], obj);
+  }
+
+  function setValueByPath(obj, path, value) {
+    const keys = path.split('.');
+    let current = obj;
+    keys.forEach((key, idx) => {
+      if (idx === keys.length - 1) {
+        current[key] = value;
+      } else {
+        if (!current[key] || typeof current[key] !== 'object') {
+          current[key] = {};
+        }
+        current = current[key];
+      }
+    });
+  }
+
+  // Lier tous les champs avec data-field
+  const allFieldElements = document.querySelectorAll('[data-field]');
+  allFieldElements.forEach(bindField);
+
+  // ----- Export PDF -----
+  document.getElementById('export-pdf-btn').addEventListener('click', async () => {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+    const nom = getValueByPath(state, 'eleve.nom') || 'Sans_nom';
+    const classe = getValueByPath(state, 'eleve.classe') || '';
+
+    let y = 10;
+    doc.setFontSize(14);
+    doc.text('Cycle Badminton – Carnet de suivi élève', 10, y);
+    y += 8;
+    doc.setFontSize(11);
+    doc.text('Élève : ' + nom, 10, y);
+    y += 6;
+    doc.text('Classe : ' + classe, 10, y);
+    y += 8;
+
+    doc.setFontSize(12);
+
+    function addSectionTitle(title) {
+      if (y > 260) { doc.addPage(); y = 10; }
+      doc.setFont(undefined, 'bold');
+      doc.text(title, 10, y);
+      doc.setFont(undefined, 'normal');
+      y += 6;
+    }
+    function addLine(label, value) {
+      if (!value) return;
+      const text = label + ' : ' + value;
+      const lines = doc.splitTextToSize(text, 180);
+      lines.forEach(line => {
+        if (y > 280) { doc.addPage(); y = 10; }
+        doc.text(line, 10, y);
+        y += 5;
+      });
+      y += 1;
+    }
+
+    // SÉANCE 1
+    addSectionTitle('Séance 1 – Bases du jeu');
+    addLine('Point fort', getValueByPath(state, 's1.point_fort'));
+    addLine('Point faible', getValueByPath(state, 's1.point_faible'));
+    addLine('Ressenti (dominant/neutre/dominé)', getValueByPath(state, 's1.rapport'));
+    addLine('Objectif pour le cycle', getValueByPath(state, 's1.objectif'));
+
+    // SÉANCE 2
+    addSectionTitle('Séance 2 – Projet de jeu simple');
+    addLine('Zone efficace', getValueByPath(state, 's2.zone'));
+    addLine('Projet de jeu', getValueByPath(state, 's2.projet'));
+    addLine('Application du projet', getValueByPath(state, 's2.appli'));
+    addLine('Ce qui m’a gêné', getValueByPath(state, 's2.genant'));
+    addLine('Conseil pour la suite', getValueByPath(state, 's2.conseil'));
+
+    // SÉANCE 3
+    addSectionTitle('Séance 3 – Double');
+    addLine('Partenaire', getValueByPath(state, 's3.partenaire'));
+    addLine('Rôle (1 ou 2)', getValueByPath(state, 's3.role'));
+    addLine('Points forts en double', getValueByPath(state, 's3.forts'));
+    addLine('Points à améliorer', getValueByPath(state, 's3.faibles'));
+    const placement = getValueByPath(state, 's3.placement');
+    if (placement && placement.length) {
+      addLine('Organisation (placement)', placement.join(', '));
+    }
+
+    // SÉANCE 4
+    addSectionTitle('Séance 4 – Renverser un match');
+    addLine('Rapport de force ressenti', getValueByPath(state, 's4.rapport'));
+    addLine('Changements tentés', getValueByPath(state, 's4.changement'));
+    addLine('Meilleur choix tactique', getValueByPath(state, 's4.bon_choix'));
+    addLine('Choix tactique le moins efficace', getValueByPath(state, 's4.mauvais_choix'));
+    addLine('Projet de jeu amélioré', getValueByPath(state, 's4.projet'));
+
+    // SÉANCE 5
+    addSectionTitle('Séance 5 – Tournoi blanc');
+    addLine('Nombre de matches gagnés', getValueByPath(state, 's5.victoires'));
+    addLine('Réussites techniques', getValueByPath(state, 's5.technique'));
+    addLine('Réussites tactiques', getValueByPath(state, 's5.tactique'));
+    addLine('À améliorer avant le CCF', getValueByPath(state, 's5.a_ameliorer'));
+
+    // SÉANCE 6
+    addSectionTitle('Séance 6 – Bilan et projet final');
+    addLine('Plus gros progrès du cycle', getValueByPath(state, 's6.progres'));
+    addLine('Point faible restant', getValueByPath(state, 's6.faible'));
+    addLine('Atelier choisi et pourquoi', getValueByPath(state, 's6.atelier'));
+    addLine('Projet de jeu final pour le CCF', getValueByPath(state, 's6.projet_final'));
+
+    doc.save('Carnet_Badminton_' + nom.replace(/\s+/g, '_') + '.pdf');
+  });
+</script>
+</body>
+</html>
